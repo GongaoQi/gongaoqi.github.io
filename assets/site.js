@@ -34,16 +34,16 @@ theme.addEventListener('click', () => {
 one('.print')?.addEventListener('click', () => window.print())
 
 if (year) {
-  const papers = Array.from(document.querySelectorAll('article'))
+  const groups = Array.from(document.querySelectorAll('.paper-year'))
   const filter = () => {
-    for (const paper of papers) paper.hidden = !!year.value && paper.dataset.year !== year.value
+    for (const group of groups) group.hidden = !!year.value && group.dataset.year !== year.value
     const next = new URL(language.href)
     if (year.value) next.searchParams.set('year',year.value)
     else next.searchParams.delete('year')
     language.href = next.href
   }
   const requested = new URLSearchParams(location.search).get('year')
-  if (papers.some(p => p.dataset.year === requested)) year.value = requested
+  if (groups.some(group => group.dataset.year === requested)) year.value = requested
   filter()
   window.addEventListener('pageshow', filter)
   year.addEventListener('change', filter)
