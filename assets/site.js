@@ -5,7 +5,11 @@ const menu = one('.menu-toggle')
 const theme = one('.theme')
 const nav = one('#navigation')
 const year = one('#year')
-const language = one('.language')
+// Both hosts serve the same HTML. Only offer the other site in the sidebar.
+for (const link of document.querySelectorAll('.profiles .mirror')) {
+  if (link.hostname === location.hostname) link.closest('li').remove()
+}
+const alternatePages = document.querySelectorAll('a.language, a.mirror')
 
 function menuState(open) {
   menu.setAttribute('aria-expanded', String(open))
@@ -37,10 +41,12 @@ if (year) {
   const groups = Array.from(document.querySelectorAll('.paper-year'))
   const filter = () => {
     for (const group of groups) group.hidden = !!year.value && group.dataset.year !== year.value
-    const next = new URL(language.href)
-    if (year.value) next.searchParams.set('year',year.value)
-    else next.searchParams.delete('year')
-    language.href = next.href
+    for (const link of alternatePages) {
+      const next = new URL(link.href)
+      if (year.value) next.searchParams.set('year',year.value)
+      else next.searchParams.delete('year')
+      link.href = next.href
+    }
   }
   const requested = new URLSearchParams(location.search).get('year')
   if (groups.some(group => group.dataset.year === requested)) year.value = requested
@@ -48,7 +54,9 @@ if (year) {
   window.addEventListener('pageshow', filter)
   year.addEventListener('change', filter)
 }
-function keepAnchor() { language.hash = location.hash }
+function keepAnchor() {
+  for (const link of alternatePages) link.hash = location.hash
+}
 keepAnchor()
 window.addEventListener('hashchange', keepAnchor)
 for (const button of document.querySelectorAll('article [aria-controls]')) {
