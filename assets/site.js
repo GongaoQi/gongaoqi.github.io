@@ -1,0 +1,79 @@
+const root = document.documentElement
+const zh = root.lang === 'zh-CN'
+const one = selector => document.querySelector(selector)
+const menu = one('.menu-toggle')
+const theme = one('.theme')
+const nav = one('#navigation')
+const year = one('#year')
+const language = one('.language')
+
+function menuState(open) {
+  menu.setAttribute('aria-expanded', String(open))
+  nav.classList.toggle('open', open)
+}
+menu.addEventListener('click', () => menuState(!nav.classList.contains('open')))
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && nav.classList.contains('open')) {
+    menuState(false)
+    menu.focus()
+  }
+})
+document.addEventListener('click', event => {
+  if (!menu.contains(event.target)) menuState(false)
+})
+document.addEventListener('focusin', event => {
+  if (!event.target.closest('header')) menuState(false)
+})
+theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'))
+theme.addEventListener('click', () => {
+  const dark = root.dataset.theme !== 'dark'
+  root.dataset.theme = dark ? 'dark' : 'light'
+  theme.setAttribute('aria-pressed', String(dark))
+  try { localStorage.setItem('qi-theme', root.dataset.theme) } catch {}
+})
+one('.print')?.addEventListener('click', () => window.print())
+
+if (year) {
+  const papers = Array.from(document.querySelectorAll('article'))
+  const filter = () => {
+    for (const paper of papers) paper.hidden = !!year.value && paper.dataset.year !== year.value
+    const next = new URL(language.href)
+    if (year.value) next.searchParams.set('year',year.value)
+    else next.searchParams.delete('year')
+    language.href = next.href
+  }
+  const requested = new URLSearchParams(location.search).get('year')
+  if (papers.some(p => p.dataset.year === requested)) year.value = requested
+  filter()
+  window.addEventListener('pageshow', filter)
+  year.addEventListener('change', filter)
+}
+function keepAnchor() { language.hash = location.hash }
+keepAnchor()
+window.addEventListener('hashchange', keepAnchor)
+for (const button of document.querySelectorAll('article [aria-controls]')) {
+  button.addEventListener('click', () => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'))
+    const willOpen = panel.hidden
+    for (const control of button.closest('article').querySelectorAll('[aria-controls]')) {
+      const expanded = control === button && willOpen
+      document.getElementById(control.getAttribute('aria-controls')).hidden = !expanded
+      control.setAttribute('aria-expanded', String(expanded))
+    }
+  })
+}
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.addEventListener('click', async () => {
+    const pre = button.closest('.bib').querySelector('pre')
+    const message = button.parentNode.querySelector('[role=status]')
+    try {
+      await navigator.clipboard.writeText(pre.textContent)
+      message.textContent = zh ? '已复制' : 'Copied'
+    } catch {
+      const selection = window.getSelection()
+      selection.selectAllChildren(pre)
+      message.textContent = zh ? '已选中，请手动复制' : 'Citation selected. Copy it manually.'
+    }
+    setTimeout(() => { message.textContent = '' },3500)
+  })
+}
