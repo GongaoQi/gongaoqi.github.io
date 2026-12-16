@@ -223,6 +223,8 @@ ol.education { list-style:none; margin:1.4rem 0 0; padding:0; line-height:1.55 }
 .education li:first-child::after { background:var(--accent) }
 .period { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap }
 .education strong { display:inline-block; color:var(--ink); font-weight:650; text-wrap:balance }
+.advisors { color:var(--muted); font-size:.95em }
+.advisors > span { white-space:nowrap }
 .cv .education li:not(:last-child) { padding-bottom:.9rem }
 footer { background:var(--soft); border-top:1px solid var(--rule); color:var(--muted); font-size:.9rem; padding:1.65rem 0 }
 @media(max-height:800px) { aside { position:static } }
